@@ -1,17 +1,17 @@
 {
   "summary": {
-    "total": 117,
-    "reviewed": 90,
+    "total": 118,
+    "reviewed": 91,
     "rereads": 2,
-    "authors": 127,
+    "authors": 128,
     "first_year": "2018",
     "last_year": "2026",
     "busiest_year": 23,
     "years": [
       {
         "year": "2026",
-        "total": 16,
-        "reviewed": 16
+        "total": 17,
+        "reviewed": 17
       },
       {
         "year": "2025",
@@ -579,6 +579,25 @@
     ]
   },
   "books": [
+    {
+      "title": "Good Strategy/Bad Strategy",
+      "author": "Richard Rumelt",
+      "authors": [
+        "Richard Rumelt"
+      ],
+      "month": "November",
+      "year": "2026",
+      "section_year": "2026",
+      "note": "",
+      "reread": false,
+      "reviewed": true,
+      "links": [
+        {
+          "label": "LinkedIn review",
+          "url": "https://www.linkedin.com/posts/williammilisic_strategy-bookreview-goodstrategybadstrategy-activity-7531604187076530176-tUhj"
+        }
+      ]
+    },
     {
       "title": "Twilight of Democracy",
       "author": "Anne Applebaum",

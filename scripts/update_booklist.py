@@ -121,7 +121,23 @@ def parse_title_author(text):
     # Check quotes in first 2 lines
     text_sample = " ".join(lines[:3])
     
+    # Prefer a quoted title that sits directly before "by Author". That form is
+    # the usual review opener, and it beats the first-quote fallback when a post
+    # leads with an appositive ("this modern classic", "Actual Title" by Name).
+    m = re.search(
+        QUOTED_TITLE + r'\s+by\s+([A-Z][a-zA-Z\u00C0-\u024F\s\.\-]+)',
+        text_sample,
+    )
+    if m:
+        title = (m.group(1) or m.group(2)).strip()
+        author = trim_to_name(m.group(3).strip().split('\n')[0].split(',')[0].strip())
+        if title and author:
+            return title, author
+
     # 1. "I just finished [Author]'s [latest/new/classic] book, [Title]" or similar
+    # IGNORECASE lets the verb match freely, but then [A-Z] also matches "this"
+    # in "finished this 'modern classic'", so only keep the hit when the author
+    # capture still looks like a name after trimming.
     m = re.search(
         r'(?:finished|read|listened to)\s+([A-Z][a-zA-Z\u00C0-\u024F\s\.\-]+?)'
         r'(?:\'s|\s+latest|\s+classic|\s+new|\s+book)*\s+(?:book,?\s+)?'
@@ -133,7 +149,9 @@ def parse_title_author(text):
         author = m.group(1).strip()
         title = (m.group(2) or m.group(3)).strip()
         author = re.sub(r'^(?:listening to|the audiobook|audiobook|reading|read)\s+', '', author, flags=re.IGNORECASE).strip()
-        return title, trim_to_name(author)
+        author = trim_to_name(author)
+        if title and author:
+            return title, author
 
     # 2. "Just finished [Title] by [Author]"
     m = re.search(
@@ -145,15 +163,17 @@ def parse_title_author(text):
     )
     if m:
         title = (m.group(1) or m.group(2)).strip()
-        author = m.group(3).strip().split('\n')[0].split(',')[0].strip()
-        return title, trim_to_name(author)
+        author = trim_to_name(m.group(3).strip().split('\n')[0].split(',')[0].strip())
+        if title and author:
+            return title, author
 
     # 3. "finished [Title] by [Author]" without quotes
     m = re.search(r'finished\s+([A-Z][a-zA-Z0-9\s:\-\?]+?)\s+by\s+([A-Z][a-zA-Z\u00C0-\u024F\s\.\-]+)', text_sample, re.IGNORECASE)
     if m:
         title = m.group(1).strip()
-        author = m.group(2).strip().split('\n')[0].split(',')[0].strip()
-        return title, trim_to_name(author)
+        author = trim_to_name(m.group(2).strip().split('\n')[0].split(',')[0].strip())
+        if title and author:
+            return title, author
 
     # 4. Fallback: extract title from quotes in first line
     title = first_quoted_title(first_line)
@@ -182,9 +202,16 @@ def update_booklist():
 
     posts = posts_data.get("data", {}).get("posts", [])
     
-    # Collect existing activity IDs and URLs from booklist.md
+    # Collect existing activity/share IDs, URLs, and titles from booklist.md.
+    # Older archive rows sometimes use share URNs while the list already has the
+    # matching activity permalink, so title matching stops those resurfacing.
     existing_act_ids = set(re.findall(r'activity[-:](\d+)', booklist_content))
-    
+    existing_share_ids = set(re.findall(r'share[:-](\d+)', booklist_content))
+    existing_titles = {
+        re.sub(r"\s+", " ", t).strip().casefold()
+        for t in re.findall(r"^\* \*\*(.+?)\*\*", booklist_content, flags=re.M)
+    }
+
     new_entries = []
 
     for post in posts:
@@ -204,9 +231,15 @@ def update_booklist():
 
         act_id_m = re.search(r'activity[-:](\d+)', url)
         act_id = act_id_m.group(1) if act_id_m else ""
+        share_id_m = re.search(r'share[:-](\d+)', url)
+        share_id = share_id_m.group(1) if share_id_m else ""
 
         # Check if already present in booklist.md
-        if (act_id and act_id in existing_act_ids) or (url and url in booklist_content):
+        if (
+            (act_id and act_id in existing_act_ids)
+            or (share_id and share_id in existing_share_ids)
+            or (url and url in booklist_content)
+        ):
             continue
 
         lower = text.lower()
@@ -214,7 +247,7 @@ def update_booklist():
             '#bookreview' in lower or 'bookreview' in lower or 'book review' in lower or
             'finished reading' in lower or 'finished listening' in lower or
             'finished the audiobook' in lower or 'recently finished' in lower or
-            'just finished' in lower
+            'just finished' in lower or 'finally finished' in lower
         )
 
         if not is_book_review:
@@ -226,6 +259,9 @@ def update_booklist():
 
         if not title or not author:
             print(f"Skipping unparsed book post: {date_str} - {url}")
+            continue
+
+        if title.casefold() in existing_titles:
             continue
 
         link = safe_link(url)
@@ -251,6 +287,11 @@ def update_booklist():
 
         entry_md = f"* **{title}**\n<br/>By: {author}<br/>{month_name} {year_str} <br/>[LinkedIn review]({link})"
         new_entries.append((dt, year_str, month_name, title, author, link, entry_md))
+        existing_titles.add(title.casefold())
+        if act_id:
+            existing_act_ids.add(act_id)
+        if share_id:
+            existing_share_ids.add(share_id)
 
     if not new_entries:
         print("No new book reviews found.")
@@ -260,17 +301,16 @@ def update_booklist():
 
     # Group by year
     for dt, year_str, month_name, title, author, url, entry_md in new_entries:
-        year_header = f"## {year_str}"
+        # Year headings in booklist.md sometimes carry a trailing space.
+        year_pat = rf"(## {year_str}[ \t]*\n\n)"
 
         # The entry goes in through a function rather than a replacement string,
         # because re.sub reads backslashes in a replacement string as group
         # references: a title holding \1 would splice the heading into the entry,
         # and one holding \g<x> would abort the nightly run outright.
-        if year_header in booklist_content:
-            # Insert under year header
-            pattern = rf"(## {year_str}\n\n)"
+        if re.search(year_pat, booklist_content):
             booklist_content = re.sub(
-                pattern, lambda m: f"{m.group(1)}{entry_md}\n\n", booklist_content, count=1
+                year_pat, lambda m: f"{m.group(1)}{entry_md}\n\n", booklist_content, count=1
             )
         else:
             # Create new year section at top after first <br/>

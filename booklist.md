@@ -5,6 +5,9 @@ Back to [main](index.md) &middot; see the list [in numbers](bookstats.md).
 <br/>
 ## 2026
 
+* **Good Strategy/Bad Strategy**
+<br/>By: Richard Rumelt<br/>November 2026 <br/>[LinkedIn review](https://www.linkedin.com/posts/williammilisic_strategy-bookreview-goodstrategybadstrategy-activity-7531604187076530176-tUhj)
+
 * **Twilight of Democracy**
 <br/>By: Anne Applebaum<br/>November 2026 <br/>[LinkedIn review](https://www.linkedin.com/posts/williammilisic_twilightofdemocracy-anneapplebaum-democracy-activity-7525160250086207488-wz0o)
 
@@ -153,7 +156,7 @@ Back to [main](index.md) &middot; see the list [in numbers](bookstats.md).
 <br/>By: Mark Richards & Neal Ford <br/>January 2024 <br/>[LinkedIn review](https://www.linkedin.com/posts/williammilisic_softwaredevelopment-softwareengineering-softwarearchitecture-activity-7151150319362605057-wU3y)
 
 
-## 2023 
+## 2023
 
 * **Winning Minds: Secrets From the Language of Leadership**
 <br/>By: Simon Lancaster <br/>December 2023 <br/>[LinkedIn review](https://www.linkedin.com/posts/williammilisic_bookreview-continuouslearning-activity-7145789431029948416-SwIk)
