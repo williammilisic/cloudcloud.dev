@@ -1,17 +1,17 @@
 {
   "summary": {
-    "total": 118,
-    "reviewed": 91,
+    "total": 119,
+    "reviewed": 92,
     "rereads": 2,
-    "authors": 128,
+    "authors": 129,
     "first_year": "2018",
     "last_year": "2026",
     "busiest_year": 23,
     "years": [
       {
         "year": "2026",
-        "total": 17,
-        "reviewed": 17
+        "total": 18,
+        "reviewed": 18
       },
       {
         "year": "2025",
@@ -579,6 +579,25 @@
     ]
   },
   "books": [
+    {
+      "title": "The Nerd Reich: Silicon Valley Fascism and the War on Democracy",
+      "author": "Gil Durán",
+      "authors": [
+        "Gil Durán"
+      ],
+      "month": "December",
+      "year": "2026",
+      "section_year": "2026",
+      "note": "",
+      "reread": false,
+      "reviewed": true,
+      "links": [
+        {
+          "label": "LinkedIn review",
+          "url": "https://www.linkedin.com/posts/williammilisic_bookreview-thenerdreich-gilduraern-activity-7540666191875301376-nLfN"
+        }
+      ]
+    },
     {
       "title": "Good Strategy/Bad Strategy",
       "author": "Richard Rumelt",

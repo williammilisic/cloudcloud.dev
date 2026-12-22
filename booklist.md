@@ -5,6 +5,9 @@ Back to [main](index.md) &middot; see the list [in numbers](bookstats.md).
 <br/>
 ## 2026
 
+* **The Nerd Reich: Silicon Valley Fascism and the War on Democracy**
+<br/>By: Gil Durán<br/>December 2026 <br/>[LinkedIn review](https://www.linkedin.com/posts/williammilisic_bookreview-thenerdreich-gilduraern-activity-7540666191875301376-nLfN)
+
 * **Good Strategy/Bad Strategy**
 <br/>By: Richard Rumelt<br/>November 2026 <br/>[LinkedIn review](https://www.linkedin.com/posts/williammilisic_strategy-bookreview-goodstrategybadstrategy-activity-7531604187076530176-tUhj)
 
